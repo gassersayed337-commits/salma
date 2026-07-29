@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استمارة تسجيل الطالب</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .form-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 450px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #555;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    #status {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .success { color: green; }
+    .error { color: red; }
+    .loading { color: blue; }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>تسجيل طالب جديد</h2>
+  <form id="registrationForm" onsubmit="handleFormSubmit(this)">
+    
+    <div class="form-group">
+      <label for="studentName">اسم الطالب كاملًا:</label>
+      <input type="text" id="studentName" name="studentName" required>
+    </div>
+
+    <div class="form-group">
+      <label for="studentEmail">البريد الإلكتروني:</label>
+      <input type="email" id="studentEmail" name="studentEmail" required>
+    </div>
+
+    <div class="form-group">
+      <label for="studentPhone">رقم الهاتف:</label>
+      <input type="tel" id="studentPhone" name="studentPhone" required>
+    </div>
+
+    <div class="form-group">
+      <label for="studentPhoto">الصورة الشخصية:</label>
+      <input type="file" id="studentPhoto" name="studentPhoto" accept="image/*" required>
+    </div>
+
+    <button type="submit" id="submitBtn">تسجيل البيانات</button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<script>
+  function handleFormSubmit(formObject) {
+    event.preventDefault();
+    
+    const statusDiv = document.getElementById('status');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    statusDiv.className = 'loading';
+    statusDiv.innerHTML = 'جاري حفظ البيانات ورخص الصورة... برجاء الانتظار.';
+    submitBtn.disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function(response) {
+        submitBtn.disabled = false;
+        if (response.success) {
+          statusDiv.className = 'success';
+          statusDiv.innerHTML = response.message;
+          document.getElementById('registrationForm').reset();
+        } else {
+          statusDiv.className = 'error';
+          statusDiv.innerHTML = response.message;
+        }
+      })
+      .withFailureHandler(function(error) {
+        submitBtn.disabled = false;
+        statusDiv.className = 'error';
+        statusDiv.innerHTML = 'خطأ في الاتصال: ' + error.message;
+      })
+      .processForm(formObject);
+  }
+</script>
+
+</body>
+</html>
